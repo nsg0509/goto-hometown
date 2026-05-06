@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go To Hometown｜新人看護師 入力フォーム</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+:root {
+  --pink:       #f4a7b9;
+  --pink-light: #fce8ee;
+  --pink-mid:   #f9d0da;
+  --blue:       #7bafd4;
+  --blue-light: #e8f2fa;
+  --blue-mid:   #c4ddf0;
+  --ink:        #3d3550;
+  --ink-soft:   #6b6080;
+  --surface:    #fdfafc;
+  --white:      #ffffff;
+  --border:     #eadde8;
+  --sage:       #7db89a;
+  --sage-light: #e8f4ee;
+  --rose:       #c0607a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  background: linear-gradient(160deg, #fce8ee 0%, #e8f2fa 50%, #fce8ee 100%);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px 16px 64px;
+}
+
+.card {
+  max-width: 620px; margin: 0 auto;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(180,120,150,0.13), 0 2px 8px rgba(100,150,200,0.08);
+  overflow: hidden;
+  border: 1px solid var(--pink-mid);
+}
+
+/* ── ヘッダー ── */
+.header {
+  background: linear-gradient(135deg, #f9d0da 0%, #c4ddf0 100%);
+  padding: 28px 28px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(244,167,185,0.35) 0%, transparent 60%),
+    radial-gradient(circle at 80% 40%, rgba(123,175,212,0.30) 0%, transparent 60%);
+  pointer-events: none;
+}
+.header h1 {
+  font-size: 19px; font-weight: 700;
+  color: var(--ink); line-height: 1.5;
+  position: relative;
+}
+.header p {
+  margin-top: 6px; font-size: 12px;
+  color: var(--ink-soft); position: relative;
+}
+.badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--blue) 100%);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 3px 12px; border-radius: 20px;
+  margin-bottom: 10px; letter-spacing: 0.1em;
+  position: relative;
+}
+
+/* ── ステップバー ── */
+.steps {
+  display: flex;
+  background: linear-gradient(90deg, var(--pink-light) 0%, var(--blue-light) 100%);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.step { flex: 1; text-align: center; font-size: 11px; color: #bbb; }
+.step.active { color: var(--ink); font-weight: 700; }
+.step.done   { color: var(--sage); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #e0d8e8; color: #aaa;
+  font-size: 12px; font-weight: 700; margin-bottom: 3px;
+  transition: background 0.3s, color 0.3s;
+}
+.step.active .step-num {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--blue) 100%);
+  color: #fff; box-shadow: 0 2px 8px rgba(180,120,150,0.3);
+}
+.step.done .step-num { background: var(--sage); color: #fff; }
+
+/* ── セクション ── */
+.section { padding: 24px 28px; display: none; }
+.section.active { display: block; }
+
+/* ── お知らせボックス ── */
+.notice {
+  background: linear-gradient(135deg, #fff5f8 0%, #f0f7ff 100%);
+  border-left: 3px solid var(--pink);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 13px; color: var(--ink-soft);
+  margin-bottom: 22px; line-height: 1.75;
+}
+.confirm-note {
+  background: var(--sage-light);
+  border-left: 3px solid var(--sage);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 14px;
+  font-size: 13px; color: #2d5c42;
+  margin-bottom: 20px; line-height: 1.75;
+}
+
+/* ── フィールド ── */
+.field { margin-bottom: 20px; }
+label {
+  display: block; font-size: 12px; font-weight: 700;
+  color: var(--ink-soft); margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.req  { color: var(--rose); margin-left: 4px; font-size: 10px; }
+.hint { font-weight: 400; color: #aaa; font-size: 11px; margin-left: 6px; }
+
+input[type="text"], select, textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 15px; font-family: inherit;
+  color: var(--ink); background: var(--surface);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(244,167,185,0.18);
+  background: #fff;
+}
+textarea { resize: vertical; line-height: 1.85; }
+.counter { text-align: right; font-size: 11px; color: #bbb; margin-top: 4px; }
+.counter.warn { color: var(--rose); }
+.counter.ok   { color: var(--sage); }
+
+/* ── 写真アップロード ── */
+.photo-area {
+  border: 2px dashed var(--pink-mid);
+  border-radius: 12px; padding: 20px;
+  text-align: center; cursor: pointer;
+  background: var(--pink-light);
+  transition: background 0.2s, border-color 0.2s;
+}
+.photo-area:hover {
+  background: var(--blue-light);
+  border-color: var(--blue);
+}
+.photo-area input[type="file"] { display: none; }
+.photo-icon { font-size: 30px; margin-bottom: 4px; }
+.photo-area p { font-size: 13px; color: var(--ink-soft); }
+.photo-preview {
+  display: flex; gap: 10px; margin-top: 12px;
+  flex-wrap: wrap; justify-content: center;
+}
+.thumb { position: relative; width: 110px; height: 82px; }
+.thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 10px; border: 2px solid var(--pink-mid);
+}
+.thumb .del {
+  position: absolute; top: -6px; right: -6px;
+  background: var(--rose); color: #fff; border: none;
+  border-radius: 50%; width: 20px; height: 20px;
+  font-size: 11px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── ボタン ── */
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn {
+  flex: 1; padding: 13px; border: none; border-radius: 12px;
+  font-size: 14px; font-weight: 700; font-family: inherit;
+  cursor: pointer; letter-spacing: 0.05em;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--blue) 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(180,120,160,0.25);
+}
+.btn-primary:hover { opacity: 0.9; box-shadow: 0 6px 20px rgba(180,120,160,0.32); }
+.btn-primary:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  background: var(--blue-light); color: var(--blue);
+  border: 1.5px solid var(--blue-mid);
+  flex: 0 0 auto; padding: 13px 18px;
+}
+.btn-secondary:hover { background: var(--blue-mid); }
+
+/* ── プレビュー ── */
+.preview-heading {
+  font-size: 12px; font-weight: 700;
+  color: var(--ink-soft); margin-bottom: 10px;
+  text-align: center; letter-spacing: 0.08em;
+}
+.slide-card {
+  border: 2px solid var(--pink-mid);
+  border-radius: 12px; overflow: hidden;
+  margin-bottom: 16px; background: #fff;
+  box-shadow: 0 2px 12px rgba(180,120,150,0.09);
+}
+.slide-card .sc-banner {
+  background: linear-gradient(135deg, var(--pink-mid) 0%, var(--blue-mid) 100%);
+  padding: 7px 12px; font-size: 11px; font-weight: 700; color: var(--ink);
+}
+.slide-card .sc-body { display: flex; gap: 10px; padding: 12px; }
+.slide-card .sc-left { flex: 1; min-width: 0; }
+.slide-card .sc-right {
+  width: 110px; flex-shrink: 0; border-radius: 8px;
+  overflow: hidden; background: var(--pink-light);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 110px; font-size: 11px; color: #bbb; text-align: center;
+}
+.sc-right-inner { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.sc-right-inner img { width: 110px; flex: 1; object-fit: cover; }
+.pv-label { font-size: 10px; font-weight: 700; color: var(--rose); margin-bottom: 2px; }
+.pv-text  { font-size: 11px; color: var(--ink); line-height: 1.75; white-space: pre-wrap; word-break: break-all; }
+.pv-name  { font-size: 11px; color: var(--ink); font-weight: 700; text-align: right; margin-top: 4px; }
+.pv-div   { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+/* ── 完了 ── */
+.result-box { display: none; text-align: center; padding: 36px 28px; }
+.result-box .icon { font-size: 52px; margin-bottom: 14px; }
+.result-box h2 { font-size: 20px; color: var(--ink); margin-bottom: 10px; }
+.result-box p  { font-size: 13px; color: var(--ink-soft); line-height: 1.8; }
+.receipt {
+  background: var(--pink-light); border-radius: 12px;
+  border: 1px solid var(--pink-mid);
+  padding: 14px; margin-top: 16px; text-align: left;
+}
+.receipt-row { display: flex; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+.receipt-row .rl { color: #aaa; width: 80px; flex-shrink: 0; }
+.receipt-row .rv { color: var(--ink); font-weight: 700; word-break: break-all; }
+.preview-link-box {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--blue) 100%);
+  border-radius: 12px; padding: 16px; margin-top: 14px; text-align: center;
+}
+.preview-link-box p { font-size: 12px; color: rgba(255,255,255,0.9); margin-bottom: 8px; }
+.preview-link-box a {
+  display: inline-block; background: #fff;
+  color: var(--ink); font-weight: 700; font-size: 13px;
+  padding: 8px 20px; border-radius: 8px; text-decoration: none;
+}
+.copy-btn {
+  background: none; border: 1px solid rgba(255,255,255,0.7);
+  color: #fff; font-size: 12px; padding: 5px 12px;
+  border-radius: 6px; cursor: pointer; margin-top: 6px; font-family: inherit;
+}
+
+.error-msg {
+  display: none; background: #fff2f4;
+  border: 1px solid #f4c0c8; border-radius: 8px;
+  padding: 10px 14px; font-size: 13px; color: var(--rose); margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="badge">新人看護師 専用</div>
+    <h1>Go To Hometown<br>卒業校 近況報告フォーム</h1>
+    <p>入力後にプレビューで師長さんと確認してから送信できます</p>
+  </div>
+
+  <!-- ステップバー -->
+  <div class="steps">
+    <div class="step active" id="s1">
+      <div><div class="step-num" id="sn1">1</div></div><div>入力</div>
+    </div>
+    <div class="step" id="s2">
+      <div><div class="step-num" id="sn2">2</div></div><div>プレビュー確認</div>
+    </div>
+    <div class="step" id="s3">
+      <div><div class="step-num" id="sn3">3</div></div><div>送信完了</div>
+    </div>
+  </div>
+
+  <!-- ───── STEP1: 入力 ───── -->
+  <div class="section active" id="sec1">
+    <div class="notice">
+      ⚠️ Googleアカウント不要で入力できます。<br>
+      内容は送信前にプレビューで確認できますので、<strong>師長さんと一緒に確認してから送信</strong>してください。
+    </div>
+    <div class="field">
+      <label>お名前<span class="req">必須</span></label>
+      <input type="text" id="name" placeholder="例：山田　花子" maxlength="30">
+    </div>
+    <div class="field">
+      <label>所属部署<span class="req">必須</span></label>
+      <select id="dept">
+        <option value="">── 選択してください ──</option>
+        <option>12西</option>
+        <option>11東</option><option>11西</option>
+        <option>10東</option><option>10西</option>
+        <option>9東</option><option>9西</option>
+        <option>8東</option><option>8西</option>
+        <option>7東</option><option>7西</option>
+        <option>6東</option><option>6西</option>
+        <option>5東</option>
+        <option>G-ICU</option>
+        <option>HCU</option>
+        <option>E-ICU</option>
+        <option>救急病棟</option>
+        <option>手術室</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>近況メッセージ<span class="req">必須</span>
+        <span class="hint">在校生に向けて（300字程度）</span>
+      </label>
+      <textarea id="comment" rows="9" maxlength="400"
+        placeholder="入職してからの経験、在校生へのメッセージをご記入ください。"></textarea>
+      <div class="counter" id="cnt">0 / 300字目安</div>
+    </div>
+    <div class="field">
+      <label>部署での写真<span class="req">必須</span>
+        <span class="hint">1〜2枚・顔がはっきり分かるもの</span>
+      </label>
+      <div class="photo-area" onclick="document.getElementById('photoInput').click()">
+        <input type="file" id="photoInput" accept="image/*" multiple>
+        <div class="photo-icon">📷</div>
+        <p>タップして写真を選ぶ（最大2枚）</p>
+        <p style="font-size:11px;color:#aaa;margin-top:3px;">JPG / PNG / HEIC 対応</p>
+      </div>
+      <div class="photo-preview" id="photoPreview"></div>
+      <p style="font-size:12px;color:#888;margin-top:8px;">
+        ※撮影時のみマスクを外してください<br>
+        ※髪が顔にかからないようにしてください
+      </p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goPreview()">プレビューを確認する →</button>
+    </div>
+    <div class="error-msg" id="err1"></div>
+  </div>
+
+  <!-- ───── STEP2: プレビュー ───── -->
+  <div class="section" id="sec2">
+    <div class="confirm-note">
+      👆 以下の内容で印刷されます。<strong>師長さんと一緒に確認</strong>してから「送信する」を押してください。<br>
+      修正したい場合は「戻って修正」を押してください。
+    </div>
+
+    <p class="preview-heading">── スライドのプレビュー ──</p>
+    <div class="slide-card">
+      <div class="sc-banner">Go To Hometown｜卒業生の近況報告</div>
+      <div class="sc-body">
+        <div class="sc-left">
+          <div class="pv-label">【新人　近況】</div>
+          <div class="pv-text" id="pv-comment"></div>
+          <div class="pv-name" id="pv-name"></div>
+          <hr class="pv-div">
+          <div class="pv-label">【実地指導者より】</div>
+          <div class="pv-text" style="color:#888;font-size:10px;">※指導者が別途入力します</div>
+        </div>
+        <div class="sc-right" id="pv-photos">
+          <span>写真エリア</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goBack()">← 戻って修正</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitForm()">師長確認済み・送信する</button>
+    </div>
+    <div class="error-msg" id="err2"></div>
+  </div>
+
+  <!-- ───── 完了 ───── -->
+  <div class="result-box" id="sec3">
+    <div class="icon">✅</div>
+    <h2>送信が完了しました！</h2>
+    <p>ご協力ありがとうございます。<br>内容は母校訪問時の資料に使用します。</p>
+
+    <div class="receipt" id="receipt">
+      <div style="font-size:12px;font-weight:700;color:#002060;margin-bottom:10px;">📋 送信内容の確認</div>
+    </div>
+
+    <div class="preview-link-box" id="plbox" style="display:none;">
+      <p>📎 師長さんへの確認用リンク（送信後確認用）</p>
+      <a id="plinkA" href="#" target="_blank">確認ページを開く</a><br>
+      <button class="copy-btn" onclick="copyLink()">URLをコピー</button>
+    </div>
+
+    <p style="font-size:12px;color:#888;margin-top:16px;">
+      不明な点はキャリア支援室までご相談ください。
+    </p>
+  </div>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw5_0_vtgywy-_0mKq1Z67OTc5BGK6WE5wNUo3uyGR39kS904ITYmRWRyWND9FMMDZpvg/exec';
+
+const photos = [];
+
+// ── 文字カウント ──
+document.getElementById('comment').addEventListener('input', function() {
+  const n = this.value.length;
+  const el = document.getElementById('cnt');
+  el.textContent = n + ' / 300字目安';
+  el.className = 'counter' + (n > 350 ? ' warn' : n >= 220 ? ' ok' : '');
+});
+
+// ── 写真選択 ──
+document.getElementById('photoInput').addEventListener('change', function(e) {
+  const files = Array.from(e.target.files).slice(0, 2 - photos.length);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => { photos.push({ file, dataUrl: ev.target.result }); renderThumbs(); };
+    reader.readAsDataURL(file);
+  });
+  this.value = '';
+});
+
+function renderThumbs() {
+  const c = document.getElementById('photoPreview');
+  c.innerHTML = '';
+  photos.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'thumb';
+    d.innerHTML = `<img src="${p.dataUrl}"><button class="del" onclick="removePhoto(${i})">✕</button>`;
+    c.appendChild(d);
+  });
+}
+
+function removePhoto(i) { photos.splice(i, 1); renderThumbs(); }
+
+// ── プレビューへ ──
+function goPreview() {
+  const name    = document.getElementById('name').value.trim();
+  const dept    = document.getElementById('dept').value;
+  const comment = document.getElementById('comment').value.trim();
+  const err = document.getElementById('err1');
+  err.style.display = 'none';
+
+  if (!name)    return showErr('err1', 'お名前を入力してください。');
+  if (!dept)    return showErr('err1', '所属部署を選択してください。');
+  if (!comment) return showErr('err1', '近況メッセージを入力してください。');
+  if (!photos.length) return showErr('err1', '写真を1枚以上選択してください。');
+
+  // プレビュー内容を反映
+  document.getElementById('pv-comment').textContent = comment;
+  document.getElementById('pv-name').textContent = '　' + dept + '　' + name;
+
+  // 写真プレビュー
+  const pv = document.getElementById('pv-photos');
+  if (photos.length === 1) {
+    pv.innerHTML = `<img src="${photos[0].dataUrl}" style="width:110px;height:110px;object-fit:cover;border-radius:6px;">`;
+  } else {
+    pv.innerHTML = `
+      <div class="sc-right-inner">
+        <img src="${photos[0].dataUrl}">
+        <img src="${photos[1].dataUrl}">
+      </div>`;
+  }
+
+  setStep(2);
+}
+
+function goBack() { setStep(1); }
+
+// ── 送信 ──
+async function submitForm() {
+  const name    = document.getElementById('name').value.trim();
+  const dept    = document.getElementById('dept').value;
+  const comment = document.getElementById('comment').value.trim();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '送信中...';
+
+  const photoData = photos.map(p => {
+    const parts = p.dataUrl.split(',');
+    return { data: parts[1], mimeType: parts[0].match(/:(.*?);/)[1], name: p.file.name };
+  });
+
+  try {
+    const res = await fetch(GAS_URL, { redirect: 'follow',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'shinj', name, dept, comment, photos: photoData })
+    });
+    const json = await res.json();
+    if (json.success) {
+      // 完了画面
+      setStep(3);
+      // 受信内容表示
+      const receipt = document.getElementById('receipt');
+      receipt.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:#002060;margin-bottom:10px;">📋 送信内容の確認</div>
+        <div class="receipt-row"><span class="rl">氏名</span><span class="rv">${name}</span></div>
+        <div class="receipt-row"><span class="rl">部署</span><span class="rv">${dept}</span></div>
+        <div class="receipt-row"><span class="rl">文字数</span><span class="rv">${comment.length}字</span></div>
+        <div class="receipt-row"><span class="rl">写真</span><span class="rv">${photos.length}枚</span></div>
+      `;
+      // 確認用リンクがGASから返ってきた場合
+      if (json.previewUrl) {
+        document.getElementById('plinkA').href = json.previewUrl;
+        document.getElementById('plbox').style.display = 'block';
+      }
+    } else {
+      showErr('err2', '送信に失敗しました：' + json.message);
+      btn.disabled = false; btn.textContent = '師長確認済み・送信する';
+    }
+  } catch(e) {
+    showErr('err2', '通信エラーが発生しました。時間をおいて再試行してください。');
+    btn.disabled = false; btn.textContent = '師長確認済み・送信する';
+  }
+}
+
+function copyLink() {
+  const url = document.getElementById('plinkA').href;
+  navigator.clipboard.writeText(url).then(() => alert('URLをコピーしました'));
+}
+
+// ── ステップ制御 ──
+function setStep(n) {
+  ['sec1','sec2'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i+1 === n);
+  });
+  if (n === 3) {
+    document.getElementById('sec2').classList.remove('active');
+    document.getElementById('sec3').style.display = 'block';
+  }
+  [1,2,3].forEach(i => {
+    const s = document.getElementById('s'+i);
+    const sn = document.getElementById('sn'+i);
+    s.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+    sn.textContent = i < n ? '✓' : i;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+</script>
+</body>
+</html>

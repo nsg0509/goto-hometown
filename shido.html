@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go To Hometown｜実地指導者 入力フォーム</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+:root {
+  --pink:       #f4a7b9;
+  --pink-light: #fce8ee;
+  --pink-mid:   #f9d0da;
+  --blue:       #7bafd4;
+  --blue-light: #e8f2fa;
+  --blue-mid:   #c4ddf0;
+  --ink:        #3d3550;
+  --ink-soft:   #6b6080;
+  --surface:    #fdfafc;
+  --white:      #ffffff;
+  --border:     #eadde8;
+  --sage:       #7db89a;
+  --sage-light: #e8f4ee;
+  --rose:       #c0607a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  background: linear-gradient(160deg, #e8f2fa 0%, #fce8ee 50%, #e8f2fa 100%);
+  color: var(--ink); min-height: 100vh; padding: 24px 16px 64px;
+}
+.card {
+  max-width: 620px; margin: 0 auto; background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(120,150,200,0.13), 0 2px 8px rgba(180,120,150,0.08);
+  overflow: hidden; border: 1px solid var(--blue-mid);
+}
+.header {
+  background: linear-gradient(135deg, #c4ddf0 0%, #f9d0da 100%);
+  padding: 28px 28px 20px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.header::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(123,175,212,0.35) 0%, transparent 60%),
+    radial-gradient(circle at 80% 40%, rgba(244,167,185,0.28) 0%, transparent 60%);
+  pointer-events: none;
+}
+.header h1 { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.5; position: relative; }
+.header p  { margin-top: 6px; font-size: 12px; color: var(--ink-soft); position: relative; }
+.badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 3px 12px; border-radius: 20px;
+  margin-bottom: 10px; letter-spacing: 0.1em; position: relative;
+}
+.steps {
+  display: flex;
+  background: linear-gradient(90deg, var(--blue-light) 0%, var(--pink-light) 100%);
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+}
+.step { flex: 1; text-align: center; font-size: 11px; color: #bbb; }
+.step.active { color: var(--ink); font-weight: 700; }
+.step.done   { color: var(--sage); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #e0d8e8; color: #aaa; font-size: 12px; font-weight: 700;
+  margin-bottom: 3px; transition: background 0.3s, color 0.3s;
+}
+.step.active .step-num {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
+  color: #fff; box-shadow: 0 2px 8px rgba(120,150,200,0.3);
+}
+.step.done .step-num { background: var(--sage); color: #fff; }
+
+.section { padding: 24px 28px; display: none; }
+.section.active { display: block; }
+
+.notice {
+  background: linear-gradient(135deg, #f0f7ff 0%, #fff5f8 100%);
+  border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0;
+  padding: 11px 14px; font-size: 13px; color: var(--ink-soft);
+  margin-bottom: 22px; line-height: 1.75;
+}
+.confirm-note {
+  background: var(--sage-light); border-left: 3px solid var(--sage);
+  border-radius: 0 10px 10px 0; padding: 11px 14px;
+  font-size: 13px; color: #2d5c42; margin-bottom: 20px; line-height: 1.75;
+}
+.field { margin-bottom: 20px; }
+label {
+  display: block; font-size: 12px; font-weight: 700;
+  color: var(--ink-soft); margin-bottom: 6px; letter-spacing: 0.04em;
+}
+.req  { color: var(--rose); margin-left: 4px; font-size: 10px; }
+.hint { font-weight: 400; color: #aaa; font-size: 11px; margin-left: 6px; }
+input[type="text"], textarea {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 11px 14px; font-size: 15px; font-family: inherit;
+  color: var(--ink); background: var(--surface); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+input:focus, textarea:focus {
+  border-color: var(--blue); box-shadow: 0 0 0 3px rgba(123,175,212,0.18); background: #fff;
+}
+textarea { resize: vertical; line-height: 1.85; }
+.counter { text-align: right; font-size: 11px; color: #bbb; margin-top: 4px; }
+.counter.warn { color: var(--rose); }
+.counter.ok   { color: var(--sage); }
+
+.preview-heading {
+  font-size: 12px; font-weight: 700; color: var(--ink-soft);
+  margin-bottom: 10px; text-align: center; letter-spacing: 0.08em;
+}
+.preview-box {
+  border: 1.5px solid var(--blue-mid); border-radius: 12px;
+  padding: 16px; background: var(--blue-light); margin-bottom: 16px;
+}
+.pv-label { font-size: 10px; font-weight: 700; color: var(--rose); margin-bottom: 3px; }
+.pv-text  { font-size: 12px; color: var(--ink); line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+.pv-name  { font-size: 12px; color: var(--ink); font-weight: 700; text-align: right; margin-top: 6px; }
+.pv-item  { margin-bottom: 10px; }
+.pv-item .label { font-size: 11px; color: #aaa; margin-bottom: 2px; }
+.pv-item .value { font-size: 14px; color: var(--ink); font-weight: 700; }
+
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn {
+  flex: 1; padding: 13px; border: none; border-radius: 12px;
+  font-size: 14px; font-weight: 700; font-family: inherit;
+  cursor: pointer; letter-spacing: 0.05em;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
+  color: #fff; box-shadow: 0 4px 16px rgba(120,150,200,0.25);
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  background: var(--blue-light); color: var(--blue);
+  border: 1.5px solid var(--blue-mid); flex: 0 0 auto; padding: 13px 18px;
+}
+.btn-secondary:hover { background: var(--blue-mid); }
+
+.result-box { display: none; text-align: center; padding: 36px 28px; }
+.result-box .icon { font-size: 52px; margin-bottom: 14px; }
+.result-box h2 { font-size: 20px; color: var(--ink); margin-bottom: 10px; }
+.result-box p  { font-size: 13px; color: var(--ink-soft); line-height: 1.8; }
+
+.error-msg {
+  display: none; background: #fff2f4; border: 1px solid #f4c0c8;
+  border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--rose); margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="badge">実地指導者 専用</div>
+    <h1>Go To Hometown<br>指導者コメント入力フォーム</h1>
+    <p>送信前にプレビューで内容をご確認いただけます</p>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="s1"><div><div class="step-num" id="sn1">1</div></div><div>入力</div></div>
+    <div class="step" id="s2"><div><div class="step-num" id="sn2">2</div></div><div>プレビュー確認</div></div>
+    <div class="step" id="s3"><div><div class="step-num" id="sn3">3</div></div><div>送信完了</div></div>
+  </div>
+
+  <!-- STEP1: 入力 -->
+  <div class="section active" id="sec1">
+    <div class="notice">
+      📝 ご記入いただいたコメントは母校訪問の印刷資料に掲載されます。<br>
+      送信前にプレビューで内容をご確認いただけます。
+    </div>
+    <div class="field">
+      <label>担当新人看護師のお名前<span class="req">必須</span>
+        <span class="hint">フルネームで入力</span>
+      </label>
+      <input type="text" id="targetName" placeholder="例：山田　花子" maxlength="30">
+    </div>
+    <div class="field">
+      <label>あなたのお名前（実地指導者）<span class="req">必須</span></label>
+      <input type="text" id="shidoName" placeholder="例：田中　美佐" maxlength="30">
+    </div>
+    <div class="field">
+      <label>担当新人へのコメント<span class="req">必須</span>
+        <span class="hint">200字程度・在校生も読みます</span>
+      </label>
+      <textarea id="comment" rows="7" maxlength="300"
+        placeholder="新人看護師の頑張り、成長した点、在校生へのメッセージなどをご記入ください。"></textarea>
+      <div class="counter" id="cnt">0 / 200字目安</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goPreview()">プレビューを確認する →</button>
+    </div>
+    <div class="error-msg" id="err1"></div>
+  </div>
+
+  <!-- STEP2: プレビュー -->
+  <div class="section" id="sec2">
+    <div class="confirm-note">
+      👆 以下の内容でスライドに掲載されます。内容をご確認の上、「送信する」を押してください。<br>
+      修正したい場合は「戻って修正」を押してください。
+    </div>
+    <p class="preview-heading">── 入力内容のプレビュー ──</p>
+    <div class="preview-box">
+      <div class="pv-item">
+        <div class="label">担当新人氏名</div>
+        <div class="value" id="pv-target"></div>
+      </div>
+      <div class="pv-item">
+        <div class="label">実地指導者氏名</div>
+        <div class="value" id="pv-shido"></div>
+      </div>
+      <hr style="border:none;border-top:1px solid #eee;margin:10px 0;">
+      <div class="pv-label">【実地指導者より】</div>
+      <div class="pv-text" id="pv-comment"></div>
+      <div class="pv-name" id="pv-name"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goBack()">← 戻って修正</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitForm()">送信する</button>
+    </div>
+    <div class="error-msg" id="err2"></div>
+  </div>
+
+  <!-- 完了 -->
+  <div class="result-box" id="sec3">
+    <div class="icon">✅</div>
+    <h2>送信が完了しました！</h2>
+    <p>ご協力ありがとうございました。<br>
+    入力いただいた内容は、母校訪問時の資料に反映されます。</p>
+  </div>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw5_0_vtgywy-_0mKq1Z67OTc5BGK6WE5wNUo3uyGR39kS904ITYmRWRyWND9FMMDZpvg/exec';
+
+document.getElementById('comment').addEventListener('input', function() {
+  const n = this.value.length;
+  const el = document.getElementById('cnt');
+  el.textContent = n + ' / 200字目安';
+  el.className = 'counter' + (n > 260 ? ' warn' : n >= 150 ? ' ok' : '');
+});
+
+function goPreview() {
+  const targetName = document.getElementById('targetName').value.trim();
+  const shidoName  = document.getElementById('shidoName').value.trim();
+  const comment    = document.getElementById('comment').value.trim();
+
+  if (!targetName) return showErr('err1', '担当新人看護師のお名前を入力してください。');
+  if (!shidoName)  return showErr('err1', 'あなたのお名前を入力してください。');
+  if (!comment)    return showErr('err1', 'コメントを入力してください。');
+
+  document.getElementById('pv-target').textContent = targetName;
+  document.getElementById('pv-shido').textContent  = shidoName;
+  document.getElementById('pv-comment').textContent = comment;
+  document.getElementById('pv-name').textContent = '　実地指導者　' + shidoName;
+  setStep(2);
+}
+
+function goBack() { setStep(1); }
+
+async function submitForm() {
+  const targetName = document.getElementById('targetName').value.trim();
+  const shidoName  = document.getElementById('shidoName').value.trim();
+  const comment    = document.getElementById('comment').value.trim();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '送信中...';
+
+  try {
+    const res = await fetch(GAS_URL, { redirect: 'follow',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'shido', targetName, shidoName, comment })
+    });
+    const json = await res.json();
+    if (json.success) {
+      setStep(3);
+    } else {
+      showErr('err2', '送信に失敗しました：' + json.message);
+      btn.disabled = false; btn.textContent = '送信する';
+    }
+  } catch(e) {
+    showErr('err2', '通信エラーが発生しました。時間をおいて再試行してください。');
+    btn.disabled = false; btn.textContent = '送信する';
+  }
+}
+
+function setStep(n) {
+  ['sec1','sec2'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i+1 === n);
+  });
+  if (n === 3) {
+    document.getElementById('sec2').classList.remove('active');
+    document.getElementById('sec3').style.display = 'block';
+  }
+  [1,2,3].forEach(i => {
+    const s = document.getElementById('s'+i);
+    const sn = document.getElementById('sn'+i);
+    s.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+    sn.textContent = i < n ? '✓' : i;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+</script>
+</body>
+</html>
